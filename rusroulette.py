@@ -1,31 +1,53 @@
 #!/usr/bin/env python3
 from random import randint
 
-alive = True
-score = 0
-bullet = 0
-chamber = 0
-available = 3
-start = True
+#VARIABLES
+alive = True #Player life status (True/False)
+score = 0 #Player score
+bullet = 0 #Bullet location (1-6)
+chamber = 0 #Current chamber (1-6)
+available = 3 #Available rerolls (Any amount as desired)
+first_round = True #Ensures no rerolls are used at start of a round (True/False)
+start = True #Ensures the welcome message is only sent once (True/False)
+running = True #Backbone,
+redirect = None #Decides where the player is sent. (Leaderboard,Quit, or Play)
 
-
-def roll(bullet, chamber, available, start):
+def leaderboard(): #WIP
+    print("Unfinished code")
+    #Code to load a json file, leaderboard.json
+def menu(start, redirect): #FINISHED
     if start == True:
+        redirect = input("Welcome to Russian Roulette. Would you like to view the (L)eaderboard, (Q)uit or (P)lay?").lower().strip()
+        start = False
+    elif start == False:
+       redirect = input("Would you like to view the (L)eaderboard, (Q)uit or (P)lay?").lower().strip()
+    return start,redirect
+def move(redirect,running): #LEADERBOARD WIP
+    if redirect in ("l", "leaderboard"):
+        leaderboard()
+    elif redirect in ("q", "quit"):
+        print("Bye")
+        running = False
+    elif redirect in ("p", "play"):
+        game(bullet,chamber,available,first_round,alive,score)
+    else:
+        print("Please pick a valid choice.")
+    return running
+def roll(bullet, chamber, available, first_round): #FINISHED
+    if first_round == True:
         bullet = randint(1,6)
         chamber = 1
-        start = False
+        first_round = False
         print("You get 3 rerolls.")
-        return bullet,chamber,available,start
     elif available > 0:
         bullet = randint(1,6)
         chamber = 1
         available -= 1
         print(f"Rerolled, {available} rerolls left.")
-        return bullet,chamber,available,start
     else:
         print("No rerolls left.")
-        return bullet,chamber,available,start
-def shoot(bullet, chamber, alive, score):
+    return bullet,chamber,available,first_round
+def shoot(bullet, chamber, alive, score): #JSON WRITE FOR LEADERBOARD WIP
     if bullet == chamber:
         print(f"You're dead. You survived {score} trigger pulls.")
         #username = input(f"You're dead. You survived {score} trigger pulls. Enter your username for the leaderboard: ")
@@ -34,6 +56,7 @@ def shoot(bullet, chamber, alive, score):
         #    "Score": score
         #}
         #print(player)
+        # Code to append player stats to Leaderboard
         chamber = 1
         alive = False
     else:
@@ -41,13 +64,17 @@ def shoot(bullet, chamber, alive, score):
         chamber += 1
         score += 1
     return chamber, alive, score
+def game(bullet, chamber, available, first_round, alive, score): #FINISHED
+    bullet, chamber, available, first_round = roll(bullet, chamber, available, first_round)
+    while alive:
+        move = input("Roll or shoot? ").lower().strip()
+        if move == "s":
+            chamber, alive, score = shoot(bullet, chamber, alive, score)
+        elif move == "r":
+            bullet, chamber, available, first_round = roll(bullet, chamber, available, first_round)
+        else:
+            print("s or r.")
 
-bullet, chamber, available, start = roll(bullet, chamber, available, start)
-while alive:
-    move = input("Roll or shoot? ").lower().strip()
-    if move == "s":
-        chamber, alive, score = shoot(bullet, chamber, alive, score)
-    elif move == "r":
-        bullet, chamber, available, start = roll(bullet, chamber, available, start)
-    else:
-        print("s or r.")
+while running:
+    start, redirect = menu(start,redirect)
+    running = move(redirect,running)
