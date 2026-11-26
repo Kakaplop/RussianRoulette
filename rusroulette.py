@@ -22,7 +22,7 @@ def menu(start, redirect): #FINISHED
     elif start == False:
        redirect = input("Would you like to view the (L)eaderboard, (Q)uit or (P)lay?").lower().strip()
     return start,redirect
-def move(redirect,running): #LEADERBOARD WIP
+def handle_menu(redirect,running): #LEADERBOARD WIP
     if redirect in ("l", "leaderboard"):
         leaderboard()
     elif redirect in ("q", "quit"):
@@ -67,14 +67,14 @@ def shoot(bullet, chamber, alive, score): #JSON WRITE FOR LEADERBOARD WIP
 def game(bullet, chamber, available, first_round, alive, score): #FINISHED
     bullet, chamber, available, first_round = roll(bullet, chamber, available, first_round)
     while alive:
-        move = input("Roll or shoot? ").lower().strip()
-        if move == "s":
+        choice = input("Roll or shoot? ").lower().strip()
+        if choice == "s":
             chamber, alive, score = shoot(bullet, chamber, alive, score)
-        elif move == "r":
+        elif choice == "r":
             bullet, chamber, available, first_round = roll(bullet, chamber, available, first_round)
         else:
             print("s or r.")
 
 while running:
     start, redirect = menu(start,redirect)
-    running = move(redirect,running)
+    running = handle_menu(redirect,running)
