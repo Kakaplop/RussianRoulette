@@ -4,6 +4,8 @@ from random import randint
 #VARIABLES
 alive = True #Player life status (True/False)
 score = 0 #Player score
+old_bullet = 0 #Old bullet location for reroll calculation
+old_chamber = 0 #Old chamber for reroll calculation
 bullet = 0 #Bullet location (1-6)
 chamber = 0 #Current chamber (1-6)
 available = 3 #Available rerolls (Any amount as desired)
@@ -40,10 +42,13 @@ def roll(bullet, chamber, available, first_round): #FINISHED
         first_round = False
         print("You get 3 rerolls.")
     elif available > 0:
+        old_bullet = bullet
+        old_chamber = chamber
+        calc = old_bullet - old_chamber
         bullet = randint(1,6)
         chamber = 1
         available -= 1
-        print(f"Rerolled, {available} rerolls left.")
+        print(f"The next round was {calc} rounds away. {available} rerolls left.")
     else:
         print("No rerolls left.")
     return bullet,chamber,available,first_round
